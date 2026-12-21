@@ -1,4 +1,4 @@
-name: XytlxZipReed path check
+name: LXZipReed path check
 description: Find cross-platform filename conflicts in a Git tree, optionally ignoring pre-existing problems.
 inputs:
   ref:
@@ -19,7 +19,7 @@ runs:
       run: |
         args=(--ref "$FERRY_REF")
         if [[ -n "$FERRY_BASE" ]]; then args+=(--base "$FERRY_BASE"); fi
-        node "$GITHUB_ACTION_PATH/bin/xytlxzipreed.mjs" "${args[@]}"
+        node "$GITHUB_ACTION_PATH/bin/lxzipreed.mjs" "${args[@]}"
 branding:
   icon: folder
   color: green

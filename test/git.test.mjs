@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const cli = fileURLToPath(new URL('../bin/xytlxzipreed.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../bin/lxzipreed.mjs', import.meta.url));
 const run = (args, input, cwd) => spawnSync(process.execPath, [cli, ...args], {input, cwd, encoding: 'utf8'});
 test('handles NUL paths and invalid UTF-8 explicitly', () => {
   const input = Buffer.concat([Buffer.from('文.txt\0aux/z\0bad\nname\0'),Buffer.from([0xff,0])]);
@@ -27,7 +27,7 @@ test('terminal text escapes embedded newlines and direction controls', () => {
   assert.ok(r.stdout.includes('\\u202e'));
 });
 test('compares complete trees, checks staged names from a subdirectory and never touches files', t => {
-  const dir = mkdtempSync(join(tmpdir(), 'xytlxzipreed-'));
+  const dir = mkdtempSync(join(tmpdir(), 'lxzipreed-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
   const git = (...args) => execFileSync('git', args, {cwd:dir, encoding:'utf8'}).trim();
   git('init','-q');
@@ -49,7 +49,7 @@ test('compares complete trees, checks staged names from a subdirectory and never
   assert.equal(git('write-tree'), current);
 });
 test('baseline suppresses existing findings while reporting new ones', t => {
-  const dir = mkdtempSync(join(tmpdir(), 'xytlxzipreed-'));
+  const dir = mkdtempSync(join(tmpdir(), 'lxzipreed-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
   execFileSync('git',['init','--bare','-q'],{cwd:dir});
   const gitIn = (args,input) => execFileSync('git',args,{cwd:dir,input,encoding:'utf8'}).trim();

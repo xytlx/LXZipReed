@@ -1,6 +1,6 @@
-# XytlxZipReed · 文件名摆渡
+# LXZipReed · 文件名摆渡
 
-> [权利与来源](RIGHTS.md) · [下载最新版](https://github.com/xytlx/XytlxZipReed/releases/latest)　原项目名为 NameFerry，0.1.1 起改用 XytlxZipReed。保留原有版权署名和历史版本以便追溯。使用远程 Action 时请同步修改工作流中的仓库名。
+> [权利与来源](RIGHTS.md) · [下载最新版](https://github.com/xytlx/LXZipReed/releases/latest)　原项目名为 NameFerry，0.1.1 版名为 XytlxZipReed，自 0.1.2 起改用 LXZipReed。保留原有版权署名和历史版本以便追溯。远程 Action 若仍指向 xytlx/NameFerry 或 xytlx/XytlxZipReed，请改为 xytlx/LXZipReed 并核对版本。
 
 
 **一个给收文件的人用，一个给发代码的人用。** 两个工具使用同一套文件名规则。支持中文和英文，MIT 许可，无需注册或上传个人文件。
@@ -9,7 +9,7 @@
 
 ## 我收到了一个乱码 ZIP
 
-从发布包中取出 **XytlxZipReed.html**，双击，用新版 Chrome 或 Edge 打开。单独复制这一个文件就能使用。若正在浏览 GitHub 仓库，先下载 [HTML 文件](XytlxZipReed.html) 的原文件，再从电脑打开。无需安装 Node.js 或 Python。
+从发布包中取出 **LXZipReed.html**，双击，用新版 Chrome 或 Edge 打开。单独复制这一个文件就能使用。若正在浏览 GitHub 仓库，先下载 [HTML 文件](LXZipReed.html) 的原文件，再从电脑打开。无需安装 Node.js 或 Python。
 
 1. **先试示例。** 点击“试用示例”。包里有中文和日文文件，两者已分别选好读法。点击“修正冲突与禁用名称”，再点“保存新 ZIP”。
 2. **再用自己的文件。** 返回首页，选择或拖入一个 ZIP。待确认项有多个候选读法，选出文字正确的那一个。来自同一种语言时可以批量选择。若有个别例外，先单独选好，再批量设置其余项目。
@@ -18,7 +18,7 @@
 
 想从头练习，可以把 [混合编码练习包](examples/mixed-names.zip) 直接拖进工具。第一项选“简中 GBK / GB18030”，第二项选“日文 Shift_JIS”。练习包故意含不兼容路径，直接解压可能失败。
 
-![XytlxZipReed 离线工具首页](docs/preview.png)
+![LXZipReed 离线工具首页](docs/preview.png)
 
 ### 使用范围
 
@@ -30,16 +30,16 @@
 
 ## 我维护一个开源项目
 
-Git 能保存某些 Windows 无法直接使用的名称。某个目录里一个带问号的文档就可能让整个项目无法取出。XytlxZipReed 直接读取 Git 对象或暂存区的名称，不改文件，不扫描文件正文。
+Git 能保存某些 Windows 无法直接使用的名称。某个目录里一个带问号的文档就可能让整个项目无法取出。LXZipReed 直接读取 Git 对象或暂存区的名称，不改文件，不扫描文件正文。
 
 ### 本地检查
 
 需要 Git 和 Node.js 20 或更新版本，无需安装依赖。在要检查的仓库中运行。若工具位于另一目录，将下面的脚本路径换成绝对路径。
 
 ```sh
-node bin/xytlxzipreed.mjs --lang zh
-node bin/xytlxzipreed.mjs --staged --base HEAD --lang zh
-node bin/xytlxzipreed.mjs --ref HEAD --base HEAD~1 --json
+node bin/lxzipreed.mjs --lang zh
+node bin/lxzipreed.mjs --staged --base HEAD --lang zh
+node bin/lxzipreed.mjs --ref HEAD --base HEAD~1 --json
 ```
 
 | 选项 | 含义 |
@@ -59,10 +59,10 @@ node bin/xytlxzipreed.mjs --ref HEAD --base HEAD~1 --json
 
 ```text
 .github/
-  actions/xytlxzipreed/
+  actions/lxzipreed/
     action.yml
     LICENSE
-    bin/xytlxzipreed.mjs
+    bin/lxzipreed.mjs
     src/paths.mjs
   workflows/paths.yml
 ```
@@ -70,7 +70,7 @@ node bin/xytlxzipreed.mjs --ref HEAD --base HEAD~1 --json
 示例在 Linux 运行，以合并请求目标版本为基准。它需要能读到基准提交。若只想检查全部路径，在操作步骤中去掉 `with` 下的 `base`。集成到自己的工作流时，先取出仓库并准备 Node.js，然后使用本地操作。
 
 ```yaml
-- uses: ./.github/actions/xytlxzipreed
+- uses: ./.github/actions/lxzipreed
   with:
     base: ${{ github.event.pull_request.base.sha }}
 ```

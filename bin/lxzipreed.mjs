@@ -5,8 +5,8 @@ import { parseArgs } from 'node:util';
 import { inspect, reasons } from '../src/paths.mjs';
 
 const usage = [
-  'XytlxZipReed 0.1.1 | Read-only Git filename check',
-  'node bin/xytlxzipreed.mjs [--ref HEAD | --staged | --stdin0] [--base REF] [--json] [--lang zh|en]',
+  'LXZipReed 0.1.2 | Read-only Git filename check',
+  'node bin/lxzipreed.mjs [--ref HEAD | --staged | --stdin0] [--base REF] [--json] [--lang zh|en]',
   '  --ref REF   inspect a commit/tree without checking it out (default HEAD)',
   '  --staged    inspect the entire Git index',
   '  --stdin0    read NUL-terminated UTF-8 paths, e.g. from git ls-files -z',
@@ -77,6 +77,6 @@ function main() {
 
 try { process.exitCode = main(); }
 catch (error) {
-  console.error('XytlxZipReed: ' + quote(error.stderr?.toString().trim() || error.message));
+  console.error('LXZipReed: ' + quote(error.stderr?.toString().trim() || error.message));
   process.exitCode = 2;
 }

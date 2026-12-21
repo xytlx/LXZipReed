@@ -16,7 +16,7 @@ const fs = require('node:fs/promises');
     page.on('pageerror', e => errors.push(e.message));
     page.on('request', r => { if (/^https?:/.test(r.url())) external.push(r.url()); });
     page.on('dialog', d => d.accept());
-    const app = pathToFileURL(join(root,'XytlxZipReed.html')).href;
+    const app = pathToFileURL(join(root,'LXZipReed.html')).href;
     const resize = async (width,height,dark=false) => {
       await page.setViewportSize({width,height});
       await page.emulateMedia({colorScheme:dark ? 'dark':'light'});

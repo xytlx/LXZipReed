@@ -21,15 +21,15 @@ subprocess.run(["node", "scripts/build.mjs", "--check"], cwd=ROOT, check=True)
 version = json.loads((ROOT / "package.json").read_text("utf-8"))["version"]
 folder = Path(sys.argv[1]).resolve()
 folder.mkdir(parents=True, exist_ok=False)
-base = "XytlxZipReed-" + version
-standalone = folder / "XytlxZipReed.html"
+base = "LXZipReed-" + version
+standalone = folder / "LXZipReed.html"
 source = folder / (base + "-source.zip")
 action = folder / (base + "-action.zip")
-standalone.write_bytes(git("show", "HEAD:XytlxZipReed.html"))
+standalone.write_bytes(git("show", "HEAD:LXZipReed.html"))
 git("archive", "--format=zip", "--prefix=" + base + "/", "--output=" + str(source), "HEAD")
 with zipfile.ZipFile(action, "x", zipfile.ZIP_DEFLATED) as bundle:
-    for name in ["action.yml", "bin/xytlxzipreed.mjs", "src/paths.mjs", "LICENSE"]:
-        bundle.writestr(".github/actions/xytlxzipreed/" + name, git("show", "HEAD:" + name))
+    for name in ["action.yml", "bin/lxzipreed.mjs", "src/paths.mjs", "LICENSE"]:
+        bundle.writestr(".github/actions/lxzipreed/" + name, git("show", "HEAD:" + name))
     bundle.writestr(".github/workflows/paths.yml", git("show", "HEAD:examples/paths-workflow.yml"))
 
 for path in (source, action):

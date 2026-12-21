@@ -1,12 +1,12 @@
 {
-  "name": "xytlxzipreed",
-  "version": "0.1.1",
+  "name": "lxzipreed",
+  "version": "0.1.2",
   "description": "Offline ZIP filename repair and change-aware Git path checks",
   "type": "module",
   "license": "MIT",
   "private": true,
   "engines": { "node": ">=20" },
-  "bin": { "xytlxzipreed": "bin/xytlxzipreed.mjs" },
+  "bin": { "lxzipreed": "bin/lxzipreed.mjs" },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",

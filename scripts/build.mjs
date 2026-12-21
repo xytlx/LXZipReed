@@ -15,7 +15,7 @@ const script = "'use strict';\n/*\n" + await read('LICENSE') + '*/\n' + code.joi
 const css = await read('ui/style.css');
 const html = (await read('ui/template.html')).replace('/*CODE*/', () => script)
   .replace('/*STYLE*/', () => css).replace('SAMPLE_NAME', () => decode(sample.raw, 'cp437'));
-for (const [name, data] of [['XytlxZipReed.html', Buffer.from(html)], ['examples/mixed-names.zip', Buffer.from(demo)]]) {
+for (const [name, data] of [['LXZipReed.html', Buffer.from(html)], ['examples/mixed-names.zip', Buffer.from(demo)]]) {
   const target = new URL(name, base);
   if (process.argv.includes('--check')) {
     if (!data.equals(await readFile(target))) throw new Error('Run node scripts/build.mjs to refresh ' + name);
