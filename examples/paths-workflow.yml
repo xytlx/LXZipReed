@@ -1,6 +1,6 @@
 # Copy this workflow to .github/workflows/paths.yml in a project that
-# vendors action.yml, bin/nameferry.mjs, src/paths.mjs and LICENSE in
-# .github/actions/nameferry/. See README.md for the layout.
+# vendors action.yml, bin/xytlxzipreed.mjs, src/paths.mjs and LICENSE in
+# .github/actions/xytlxzipreed/. See README.md for the layout.
 name: Check new filenames
 on: [pull_request]
 permissions:
@@ -16,6 +16,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: ./.github/actions/nameferry
+      - uses: ./.github/actions/xytlxzipreed
         with:
           base: ${{ github.event.pull_request.base.sha }}

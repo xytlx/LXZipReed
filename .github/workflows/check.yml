@@ -1,4 +1,4 @@
-name: Test NameFerry
+name: Test XytlxZipReed
 on: [push, pull_request]
 permissions:
   contents: read

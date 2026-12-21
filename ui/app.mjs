@@ -68,7 +68,7 @@ function alertFor(code = '') {
 }
 function translate() {
   document.documentElement.lang = lang ? 'en' : 'zh-CN';
-  document.title = 'NameFerry · ' + t('title');
+  document.title = 'XytlxZipReed · ' + t('title');
   $('lang').lang = lang ? 'zh-CN' : 'en';
   $('lang').textContent = lang ? '中文' : 'English';
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
@@ -203,7 +203,7 @@ async function loadFile(file, isDemo) {
     const parsed = readZip(new Uint8Array(await file.arrayBuffer()));
     entries = parsed;
     demo = isDemo;
-    fileName = demo ? 'NameFerry-demo.zip' : file.name;
+    fileName = demo ? 'XytlxZipReed-demo.zip' : file.name;
     models = entries.map((e, i) => {
       if (e.name !== null) return {choice: 'original', name: e.name};
       const choice = demo ? (i === 0 ? 'gb18030' : 'shift_jis') : '';

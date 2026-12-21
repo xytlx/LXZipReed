@@ -1,4 +1,4 @@
-# Contributing to NameFerry
+# Contributing to XytlxZipReed
 
 欢迎用中文或英文反馈。Please use a **synthetic** example. Real file paths, name maps and ZIP archives may reveal private information.
 

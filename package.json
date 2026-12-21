@@ -1,12 +1,12 @@
 {
-  "name": "nameferry",
-  "version": "0.1.0",
+  "name": "xytlxzipreed",
+  "version": "0.1.1",
   "description": "Offline ZIP filename repair and change-aware Git path checks",
   "type": "module",
   "license": "MIT",
   "private": true,
   "engines": { "node": ">=20" },
-  "bin": { "nameferry": "bin/nameferry.mjs" },
+  "bin": { "xytlxzipreed": "bin/xytlxzipreed.mjs" },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
