@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>NameFerry · ZIP 文件名修复</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="pick" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h7a1 1 0 0 1 1 1v2M3 19l3-8h16l-3 9H4Z"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#076658"/><path fill="#faf8e8" d="M6 20h28l-5 7H12ZM10 17l3-7h12l4 7Z"/><path stroke="#076658" stroke-width="3" d="M15 14h3m3 0h3"/><path stroke="#fbd58b" stroke-width="2.4" fill="none" d="M7 31q3-3 7-1t6 0 6 0 7-1"/></svg>NameFerry</div>
+  <div class="cluster"><span class="private"><svg class="ico" aria-hidden="true"><use href="#lock"/></svg><span data-t="offline"></span></span><button id="lang" class="plain" lang="en">English</button></div>
+</div></header>
+<main class="wrap" id="drop">
+  <input id="file" type="file" accept=".zip,application/zip" hidden>
+  <div id="alert" role="alert" hidden></div>
+  <section id="intro">
+    <div class="hero">
+      <div class="copy">
+        <div class="eyebrow">ZIP &nbsp; / &nbsp; <span data-t="category"></span></div>
+        <h1 data-t="title"></h1>
+        <p data-t="intro"></p>
+        <div class="cluster">
+          <button class="primary" id="open"><svg class="ico" aria-hidden="true"><use href="#pick"/></svg><span data-t="open"></span></button>
+          <button class="soft" id="demo"><span data-t="demo"></span><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+        <div class="hint" data-t="drop"></div>
+      </div>
+      <svg class="art" viewBox="0 0 370 250" aria-hidden="true">
+        <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#4a9886" opacity=".35"/></pattern></defs>
+        <rect x="12" y="16" width="346" height="219" fill="url(#dots)"/>
+        <ellipse cx="191" cy="219" rx="133" ry="12" fill="#146d5c" opacity=".13"/>
+        <g stroke="#12564e" stroke-width="3.2" stroke-linejoin="round">
+          <path fill="#399b83" d="M59 70Q56 57 69 57h73l24 24h117q11 0 12 10l7 119q0 9-10 9H90q-13 0-14-13Z"/>
+          <g transform="rotate(-12 141 101)"><path fill="#fffef4" d="M99 36h69l25 24v98H99Z"/><path fill="#e4ead7" d="M168 36v24h25Z"/><text x="144" y="108" text-anchor="middle" font-size="44" font-weight="700" fill="#14675b" stroke="none">字</text></g>
+          <g transform="rotate(10 228 90)"><path fill="#ffda8e" d="M185 25h75l23 22v105h-98Z"/><path fill="#fff0c9" d="M260 25v22h23Z"/><text x="233" y="101" text-anchor="middle" font-size="44" font-weight="700" fill="#784019" stroke="none">あ</text></g>
+          <path fill="#64d7b5" d="M81 208l20-87q2-11 14-11h193q14 0 11 12l-19 85q-2 12-14 12H86q-7 0-10-10Z"/>
+          <path fill="#136757" d="M237 110h23l-24 109h-23Z"/>
+          <path d="M236 119h10m-1 11h11m-25 11h10m-1 11h11m-25 11h11m-2 11h11m-25 11h10m-1 11h11m-25 11h10" stroke="#fff9dc" stroke-width="5"/>
+          <path fill="#ffce6c" d="M232 143h18l-2 36h-29Z"/><path d="M232 169h7"/>
+          <path d="M107 194h63" stroke-width="2"/>
+        </g>
+        <text x="113" y="184" font-family="monospace" font-size="27" font-style="italic" font-weight="bold" fill="#12564e">.zip</text>
+        <path stroke="#d38025" stroke-width="4" fill="none" stroke-linecap="round" d="M47 113v24m-12-12h24M311 42v17m-9-8h18"/>
+      </svg>
+    </div>
+    <div class="sectionHead"><h2 data-t="ex"></h2><span class="hint" data-t="exHint"></span></div>
+    <div class="sheet samples">
+      <div><span class="badge" data-t="mixed"></span><samp>SAMPLE_NAME</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>旅行記.txt</strong></div>
+      <div><span class="badge" data-t="chars"></span><samp>2026:12.txt</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>2026_12.txt</strong></div>
+      <div><span class="badge" data-t="device"></span><samp>aux.txt</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>_aux.txt</strong></div>
+    </div>
+  </section>
+  <section id="editor" hidden>
+    <div class="sectionHead">
+      <div><div class="eyebrow" data-t="review"></div><h1 id="filename" tabindex="-1"></h1><div id="stats" class="hint"></div></div>
+      <button class="soft" id="close" data-t="close"></button>
+    </div>
+    <p id="tutorial"></p>
+    <div class="toolbar">
+      <label><span data-t="batch"></span> <select id="batch"></select></label>
+      <div class="cluster"><button class="soft" id="fix" data-t="fix"></button><button id="undo" class="plain" data-t="undo"></button></div>
+    </div>
+    <div class="sectionHead">
+      <strong role="status" aria-live="polite" id="status"></strong>
+      <label class="toggle"><input type="checkbox" id="filter"><span data-t="filter"></span></label>
+    </div>
+    <div class="sheet">
+      <div class="heads"><span data-t="before"></span><span data-t="select"></span><span data-t="after"></span></div>
+      <div id="rows"></div>
+    </div>
+    <div class="cluster pages" id="pages"><button class="plain" id="prev" data-t="prev"></button><span id="page"></span><button class="plain" id="next" data-t="next"></button></div>
+    <div id="delivery">
+      <p class="hint" data-t="caveat"></p>
+      <div class="cluster"><button class="soft" id="report" data-t="report"></button><button class="primary" id="save"><svg class="ico" aria-hidden="true"><use href="#icon-save"/></svg><span data-t="save"></span></button></div>
+    </div>
+    <p role="status" id="result"></p>
+  </section>
+  <details><summary data-t="help"></summary><div class="help"><p data-t="how"></p><p data-t="format"></p><p data-t="scope"></p></div></details>
+</main>
+<footer class="wrap"><span>NameFerry &nbsp; 0.1.0 &nbsp; / &nbsp; MIT</span><span data-t="privacy"></span></footer>
+<script>/*CODE*/</script>
+</body>
+</html>

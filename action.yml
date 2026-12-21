@@ -1,0 +1,25 @@
+name: NameFerry path check
+description: Find cross-platform filename conflicts in a Git tree, optionally ignoring pre-existing problems.
+inputs:
+  ref:
+    description: Git commit or tree to check
+    required: false
+    default: HEAD
+  base:
+    description: Optional comparison commit available in this checkout
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FERRY_REF: ${{ inputs.ref }}
+        FERRY_BASE: ${{ inputs.base }}
+      run: |
+        args=(--ref "$FERRY_REF")
+        if [[ -n "$FERRY_BASE" ]]; then args+=(--base "$FERRY_BASE"); fi
+        node "$GITHUB_ACTION_PATH/bin/nameferry.mjs" "${args[@]}"
+branding:
+  icon: folder
+  color: green

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>NameFerry · ZIP 文件名修复</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#f6f8f6;--paper:#fff;--ink:#153834;--muted:#506763;--edge:#d7e1dc;--line:#76988c;--teal:#07695a;--hero:#e5f5ed;--tint:#edf6f1;--warn:#944600;--warm:#fff3db;--focus:#be5800;--cta:#086858;--on:#fff}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#101c1b;--paper:#182a28;--ink:#f1faf6;--muted:#afc9c2;--edge:#38544f;--line:#87a69e;--teal:#87e8ca;--hero:#173932;--tint:#28463f;--warn:#ffcb86;--warm:#48341e;--focus:#ffd48a;--cta:#86e1c4;--on:#0d352e}
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.58 system-ui,"Microsoft YaHei",sans-serif;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-wrap:anywhere}
+[hidden],.symbols{display:none!important}
+.wrap{width:min(1080px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+.bar,.brand,.cluster,.sectionHead,.private,button,footer,.toolbar,#delivery,.toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,.sectionHead,footer,.toolbar,#delivery{justify-content:space-between}
+.bar{min-height:76px;padding-block:10px}
+.brand{font-size:1.35rem;letter-spacing:-.04em;font-weight:750;gap:10px}
+.private,.hint,footer,.heads{color:var(--muted);font-size:.89rem}
+.private{gap:6px;padding-right:12px;border-right:1px solid var(--edge)}
+.ico{width:1.25em;height:1.25em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+button,input,select{min-height:46px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--ink);background:var(--paper);font:inherit;max-width:100%;min-width:0}
+button,select,summary,.toggle,input[type=checkbox]{cursor:pointer}
+button{font-weight:630;justify-content:center;gap:8px;padding-inline:18px;transition:background .16s,border-color .16s}
+.primary{background:var(--cta);color:var(--on);border-color:var(--cta)}
+.plain{background:transparent;border-color:transparent;color:var(--teal);padding-inline:12px}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover{border-color:var(--teal);background:var(--tint)}
+.primary:not(:disabled):hover{background:var(--ink);color:var(--paper)}
+button:not(:disabled):active{filter:brightness(.88)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+main.wrap{padding-top:34px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;background:var(--hero);border:1.5px dashed var(--line);border-radius:22px;padding:42px 5%}
+.drag{outline:4px dashed var(--teal);outline-offset:6px}
+.art{width:100%;max-height:288px}
+.eyebrow{color:var(--teal);font-size:.84rem;font-weight:750;letter-spacing:.12em}
+h1{font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.24;letter-spacing:-.032em;margin:12px 0;text-wrap:balance}
+h2{font-size:1.23rem;margin:0}
+p{color:var(--muted);margin:10px 0 20px}
+.copy p{max-width:31em;margin-bottom:26px;font-size:1.05rem}
+.copy .hint{margin-top:14px}
+.copy button{min-height:50px;padding-inline:21px}
+.sectionHead{margin:26px 0 12px;gap:6px 12px}
+.sectionHead>*{min-width:0}
+.sheet{background:var(--paper);border:1px solid var(--edge);border-radius:15px;overflow:hidden}
+.samples>div,.heads,.row{display:grid;align-items:center;gap:14px;padding:16px 24px;grid-template-columns:1fr 1.3fr .4fr 1.35fr}
+.samples>div+div,.row+.row,.heads{border-top:1px solid var(--edge)}
+.samples strong,.samples svg,#status,#result{color:var(--teal)}
+samp,.origin{color:var(--muted);font: .94rem/1.56 ui-monospace,Consolas,monospace}
+.badge{background:var(--tint);color:var(--teal);font-size:.85rem;font-weight:600;border-radius:6px;padding:3px 9px;justify-self:start}
+details{margin-block:18px 32px}
+summary{padding:12px 0;min-height:48px;color:var(--teal);font-weight:600}
+.help{max-width:75ch}
+footer.wrap{padding:20px 0 28px;border-top:1px solid var(--edge);gap:8px}
+#editor .sectionHead:first-child{margin-top:0}
+#filename{font-size:1.68rem}
+.toolbar{background:var(--tint);padding:14px;border-radius:14px}
+.toolbar label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.toggle{gap:8px}
+input[type=checkbox]{width:20px;margin:0;accent-color:var(--teal)}
+.heads,.row{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.65fr)}
+.row{align-items:start}
+.heads{border:0;border-bottom:1px solid var(--edge);background:var(--tint);font-weight:650;padding-block:10px}
+.row>*{min-width:0}
+.row select,.row input{width:100%}
+.origin{padding-top:10px;white-space:pre-wrap;unicode-bidi:plaintext}
+.reason,.origin small{font: .86rem/1.5 system-ui,sans-serif;display:block;padding-top:5px}
+.reason:empty{display:none}
+.reason,.problem #status,#alert{color:var(--warn)}
+.row[data-bad] input{border-color:var(--warn);background:var(--warm)}
+.pages{justify-content:center;margin-top:10px}
+#alert{padding:14px;background:var(--warm);border:1px solid;border-radius:12px;margin-bottom:18px}
+#delivery{margin-top:18px}
+#delivery p{max-width:47ch;margin:0}
+@media(max-width:850px){
+ .hero{padding:32px 5%;grid-template-columns:1.55fr 1fr}
+ .heads,.row{padding-inline:14px;gap:10px}
+ .copy button{padding-inline:14px}
+}
+@media(max-width:700px){
+ .copy h1{font-size:clamp(1.55rem,6.8vw,1.8rem)}
+ .art,.heads,.private{display:none}
+ .hero,.row{display:block}
+ .bar{min-height:64px}
+ main.wrap{padding-top:20px}
+ .copy p{font-size:1rem}
+ .badge{grid-column:1/-1}
+ .samples>div{grid-template-columns:1fr auto 1fr;gap:8px;padding:14px}
+ .row>*{margin:4px 0 10px;display:block}
+ .origin{padding-top:0}
+ .row>*:last-child{margin-bottom:0}
+ .sectionHead,.toolbar,#delivery{align-items:flex-start}
+ .toolbar select{width:100%}
+ #delivery .cluster{width:100%}
+ #delivery button{flex-grow:1}
+ .brand{font-size:1.15rem}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="pick" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h7a1 1 0 0 1 1 1v2M3 19l3-8h16l-3 9H4Z"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#076658"/><path fill="#faf8e8" d="M6 20h28l-5 7H12ZM10 17l3-7h12l4 7Z"/><path stroke="#076658" stroke-width="3" d="M15 14h3m3 0h3"/><path stroke="#fbd58b" stroke-width="2.4" fill="none" d="M7 31q3-3 7-1t6 0 6 0 7-1"/></svg>NameFerry</div>
+  <div class="cluster"><span class="private"><svg class="ico" aria-hidden="true"><use href="#lock"/></svg><span data-t="offline"></span></span><button id="lang" class="plain" lang="en">English</button></div>
+</div></header>
+<main class="wrap" id="drop">
+  <input id="file" type="file" accept=".zip,application/zip" hidden>
+  <div id="alert" role="alert" hidden></div>
+  <section id="intro">
+    <div class="hero">
+      <div class="copy">
+        <div class="eyebrow">ZIP &nbsp; / &nbsp; <span data-t="category"></span></div>
+        <h1 data-t="title"></h1>
+        <p data-t="intro"></p>
+        <div class="cluster">
+          <button class="primary" id="open"><svg class="ico" aria-hidden="true"><use href="#pick"/></svg><span data-t="open"></span></button>
+          <button class="soft" id="demo"><span data-t="demo"></span><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+        <div class="hint" data-t="drop"></div>
+      </div>
+      <svg class="art" viewBox="0 0 370 250" aria-hidden="true">
+        <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#4a9886" opacity=".35"/></pattern></defs>
+        <rect x="12" y="16" width="346" height="219" fill="url(#dots)"/>
+        <ellipse cx="191" cy="219" rx="133" ry="12" fill="#146d5c" opacity=".13"/>
+        <g stroke="#12564e" stroke-width="3.2" stroke-linejoin="round">
+          <path fill="#399b83" d="M59 70Q56 57 69 57h73l24 24h117q11 0 12 10l7 119q0 9-10 9H90q-13 0-14-13Z"/>
+          <g transform="rotate(-12 141 101)"><path fill="#fffef4" d="M99 36h69l25 24v98H99Z"/><path fill="#e4ead7" d="M168 36v24h25Z"/><text x="144" y="108" text-anchor="middle" font-size="44" font-weight="700" fill="#14675b" stroke="none">字</text></g>
+          <g transform="rotate(10 228 90)"><path fill="#ffda8e" d="M185 25h75l23 22v105h-98Z"/><path fill="#fff0c9" d="M260 25v22h23Z"/><text x="233" y="101" text-anchor="middle" font-size="44" font-weight="700" fill="#784019" stroke="none">あ</text></g>
+          <path fill="#64d7b5" d="M81 208l20-87q2-11 14-11h193q14 0 11 12l-19 85q-2 12-14 12H86q-7 0-10-10Z"/>
+          <path fill="#136757" d="M237 110h23l-24 109h-23Z"/>
+          <path d="M236 119h10m-1 11h11m-25 11h10m-1 11h11m-25 11h11m-2 11h11m-25 11h10m-1 11h11m-25 11h10" stroke="#fff9dc" stroke-width="5"/>
+          <path fill="#ffce6c" d="M232 143h18l-2 36h-29Z"/><path d="M232 169h7"/>
+          <path d="M107 194h63" stroke-width="2"/>
+        </g>
+        <text x="113" y="184" font-family="monospace" font-size="27" font-style="italic" font-weight="bold" fill="#12564e">.zip</text>
+        <path stroke="#d38025" stroke-width="4" fill="none" stroke-linecap="round" d="M47 113v24m-12-12h24M311 42v17m-9-8h18"/>
+      </svg>
+    </div>
+    <div class="sectionHead"><h2 data-t="ex"></h2><span class="hint" data-t="exHint"></span></div>
+    <div class="sheet samples">
+      <div><span class="badge" data-t="mixed"></span><samp>ù╖ìsïL.txt</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>旅行記.txt</strong></div>
+      <div><span class="badge" data-t="chars"></span><samp>2026:12.txt</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>2026_12.txt</strong></div>
+      <div><span class="badge" data-t="device"></span><samp>aux.txt</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>_aux.txt</strong></div>
+    </div>
+  </section>
+  <section id="editor" hidden>
+    <div class="sectionHead">
+      <div><div class="eyebrow" data-t="review"></div><h1 id="filename" tabindex="-1"></h1><div id="stats" class="hint"></div></div>
+      <button class="soft" id="close" data-t="close"></button>
+    </div>
+    <p id="tutorial"></p>
+    <div class="toolbar">
+      <label><span data-t="batch"></span> <select id="batch"></select></label>
+      <div class="cluster"><button class="soft" id="fix" data-t="fix"></button><button id="undo" class="plain" data-t="undo"></button></div>
+    </div>
+    <div class="sectionHead">
+      <strong role="status" aria-live="polite" id="status"></strong>
+      <label class="toggle"><input type="checkbox" id="filter"><span data-t="filter"></span></label>
+    </div>
+    <div class="sheet">
+      <div class="heads"><span data-t="before"></span><span data-t="select"></span><span data-t="after"></span></div>
+      <div id="rows"></div>
+    </div>
+    <div class="cluster pages" id="pages"><button class="plain" id="prev" data-t="prev"></button><span id="page"></span><button class="plain" id="next" data-t="next"></button></div>
+    <div id="delivery">
+      <p class="hint" data-t="caveat"></p>
+      <div class="cluster"><button class="soft" id="report" data-t="report"></button><button class="primary" id="save"><svg class="ico" aria-hidden="true"><use href="#icon-save"/></svg><span data-t="save"></span></button></div>
+    </div>
+    <p role="status" id="result"></p>
+  </section>
+  <details><summary data-t="help"></summary><div class="help"><p data-t="how"></p><p data-t="format"></p><p data-t="scope"></p></div></details>
+</main>
+<footer class="wrap"><span>NameFerry &nbsp; 0.1.0 &nbsp; / &nbsp; MIT</span><span data-t="privacy"></span></footer>
+<script>'use strict';
+/*
+MIT License
+
+Copyright (c) 2026 NameFerry contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// src/paths.mjs
+// Both tools use the same conservative portability rules. This is not an
+// implementation of any particular filesystem's collation tables.
+const badChar = /[<>:"\\|?*\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu;
+const device = /^(?:aux|con|prn|nul|conin\$|conout\$|(?:com|lpt)[1-9¹²³]) *(?:\.|$)/i;
+const bytes = new TextEncoder();
+const tooLong = s => s.length > 255 || bytes.encode(s).length > 255;
+const keyOf = s => s.normalize('NFC').replace(/[. ]+$/u, '').toUpperCase().normalize('NFC');
+
+const reasons = {
+  unsafe: ['路径含空段、绝对位置或上下级跳转', 'Absolute, empty or traversal component'],
+  invalid: ['含禁用字符或方向控制符', 'Forbidden or control character'],
+  device: ['Windows 保留名', 'Windows device name'],
+  trailing: ['以空格或点结尾', 'Trailing space or dot'],
+  long: ['单个名称超过 255 字节或码元', 'Component exceeds 255 bytes or UTF-16 units'],
+  alias: ['目录或名称在部分系统上重合', 'Case, normalization or trimmed-name collision'],
+  kind: ['同名文件和目录冲突', 'File versus directory conflict'],
+  duplicate: ['名称完全重复', 'Duplicate entry'],
+  encoding: ['无法按 UTF-8 读取', 'Non-UTF-8 Git path'],
+  pending: ['请先确认读法或手动命名', 'Select a decoding or type a name']
+};
+
+function segments(name, dir) {
+  if (dir && name.endsWith('/')) name = name.slice(0, -1);
+  return name.split('/');
+}
+
+function componentIssues(s) {
+  const problems = [];
+  if (!s || s === '.' || s === '..' || /\p{Surrogate}/u.test(s)) problems.push('unsafe');
+  if (s.match(badChar)) problems.push('invalid');
+  if (device.test(s)) problems.push('device');
+  if (/[. ]$/u.test(s)) problems.push('trailing');
+  if (tooLong(s)) problems.push('long');
+  return problems;
+}
+
+// Group complete subtrees by each sibling name. Mark *all* associated paths,
+// including earlier entries and directories that only exist implicitly.
+function inspect(items) {
+  const issues = items.map(() => new Map());
+  const root = new Map();
+  const flagged = new Set();
+  items.forEach(({name, dir = false}, i) => {
+    const parts = segments(name, dir);
+    let siblings = root;
+    for (const [j, part] of parts.entries()) {
+      for (const code of componentIssues(part)) issues[i].set(code, part);
+      const isDir = dir || j < parts.length - 1;
+      const key = keyOf(part);
+      if (!siblings.has(key)) siblings.set(key, new Map());
+      const group = siblings.get(key);
+      const variant = (isDir ? 'd' : 'f') + part;
+      if (!group.has(variant)) group.set(variant, {ids: [], children: new Map(), explicit: []});
+      const branch = group.get(variant);
+      branch.ids.push(i);
+      if (j === parts.length - 1) {
+        branch.explicit.push(i);
+        if (branch.explicit.length > 1) {
+          issues[branch.explicit[0]].set('duplicate', part);
+          issues[i].set('duplicate', part);
+        }
+      }
+      if (group.size > 1) flagged.add(group);
+      siblings = branch.children;
+    }
+  });
+  for (const group of flagged) {
+    const branches = [...group.entries()];
+    const firstKind = branches[0][0].charAt(0);
+    const code = branches.some(([k]) => k[0] !== firstKind) ? 'kind' : 'alias';
+    for (const [variant, branch] of branches) {
+      const peer = branches[0][0] === variant ? branches[1] : branches[0];
+      for (const i of branch.ids) issues[i].set(code, items[peer[1].ids[0]].name);
+    }
+  }
+  return issues.map(row => [...row].map(([code, detail]) => ({code, detail})));
+}
+
+function fitName(name, n) {
+  const suffix = n === 1 ? '' : ' (' + n + ')';
+  const dot = name.lastIndexOf('.');
+  const ext = dot > 0 && name.length - dot <= 24 ? name.slice(dot) : '';
+  const stem = ext ? name.slice(0, -ext.length) : name;
+  if (!tooLong(stem + suffix + ext)) return stem + suffix + ext;
+  const chars = Array.from(stem.slice(0, 256).replace(/\p{Surrogate}/gu, ''));
+  while (tooLong(chars.join('') + suffix + ext)) chars.pop();
+  return chars.join('').replace(/[. ]+$/u, '') + suffix + ext;
+}
+
+function clean(part) {
+  const result = part.normalize('NFC').replace(badChar, '_').replace(/[. ]+$/u, '') || '_';
+  return device.test(result) ? '_' + result : result;
+}
+
+// Allocate once per original directory, independent of explicit ZIP folder
+// records. Occupied good names take precedence over generated replacements.
+function suggest(items) {
+  const root = {children: new Map()};
+  const groups = [root];
+  const refs = items.map(({name, dir = false}) => {
+    const parts = segments(name, dir);
+    let parent = root;
+    return parts.map((part, j) => {
+      if (!part || part === '.' || part === '..' || /\p{Surrogate}/u.test(part)) throw new Error('unsafe');
+      const isDir = dir || j < parts.length - 1;
+      let key = (isDir ? 'd' : 'f') + part;
+      if (parent.children.has(key) && j === parts.length - 1 && parent.children.get(key).explicit) {
+        key = Symbol(); // An exact repeated record must still have a unique output.
+      }
+      if (!parent.children.has(key)) {
+        const child = {part, children: new Map()};
+        parent.children.set(key, child);
+        if (isDir) groups.push(child);
+      }
+      parent = parent.children.get(key);
+      if (j === parts.length - 1) parent.explicit = true;
+      return parent;
+    });
+  });
+  for (const parent of groups) {
+    const used = new Set();
+    const next = new Map();
+    const children = [...parent.children.values()];
+    for (const child of children) {
+      const k = keyOf(child.part);
+      if (!componentIssues(child.part).length && !used.has(k)) {
+        child.result = child.part;
+        used.add(k);
+      }
+    }
+    for (const child of children) {
+      if (child.result) continue;
+      const base = clean(child.part);
+      let n = next.get(base) || 1;
+      let name;
+      do { name = fitName(base, n++); } while (used.has(keyOf(name)));
+      next.set(base, n);
+      child.result = name;
+      used.add(keyOf(name));
+    }
+  }
+  return refs.map((path, i) => path.map(x => x.result).join('/') + (items[i].dir ? '/' : ''));
+}
+
+// src/zip.mjs
+
+
+// ZIP32, Store/Deflate. The reader never inflates or executes any payload.
+// All offsets and lengths are checked against the next record boundary.
+const MAX_BYTES = 128 * 1024 * 1024;
+const maxEntries = 10000;
+const utf = new TextEncoder();
+const locSig = 0x04034b50, cenSig = 0x02014b50, endSig = 0x06054b50;
+const view = a => new DataView(a.buffer, a.byteOffset, a.byteLength);
+const equal = (a, b) => a.length === b.length && a.every((v, i) => b[i] === v);
+const check = (ok, code = 'damaged') => { if (!ok) throw new Error(code); };
+
+const crcTable = Uint32Array.from({length: 256}, (_, i) => {
+  let n = i;
+  for (let k = 0; k < 8; k++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0);
+  return n;
+});
+function crc32(a) {
+  let n = -1;
+  for (const b of a) n = crcTable[(n ^ b) & 255] ^ (n >>> 8);
+  return (n ^ -1) >>> 0;
+}
+
+const encodings = ['utf-8', 'gb18030', 'shift_jis', 'big5', 'euc-kr', 'windows-1252', 'cp437'];
+const cpHigh = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐' +
+  '└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
+const decoders = new Map();
+function decode(raw, encoding) {
+  if (encoding === 'cp437') return Array.from(raw, n => n < 128 ? String.fromCharCode(n) : cpHigh[n - 128]).join('');
+  try {
+    if (!decoders.has(encoding)) decoders.set(encoding, new TextDecoder(encoding, {fatal: true, ignoreBOM: true}));
+    return decoders.get(encoding).decode(raw);
+  } catch { return null; }
+}
+
+function unicodeExtra(a, raw) {
+  const d = view(a);
+  let path = null;
+  for (let i = 0; i < a.length;) {
+    check(i + 4 <= a.length);
+    const type = d.getUint16(i, true), len = d.getUint16(i + 2, true);
+    i += 4;
+    check(i + len <= a.length);
+    check(type !== 1, 'zip64');
+    check(type !== 0x9901, 'encrypted');
+    if (type === 0x7075 && len > 5 && a[i] === 1 && d.getUint32(i + 1, true) === crc32(raw)) {
+      const text = decode(a.subarray(i + 5, i + len), 'utf-8');
+      check(text !== null && (path === null || path === text));
+      path = text;
+    }
+    i += len;
+  }
+  return path;
+}
+
+function pathBudget(raw, total) {
+  check(raw.length <= 2048 && total <= 2 * 1024 * 1024, 'limit');
+  let count = 0;
+  for (const c of raw) if (c === 47) count++;
+  check(count <= 100, 'limit');
+  return count;
+}
+
+function readZip(a) {
+  check(a.length <= MAX_BYTES, 'limit');
+  const d = view(a);
+  const u16 = i => d.getUint16(i, true), u32 = i => d.getUint32(i, true);
+  let end = a.length - 22;
+  const low = Math.max(0, end - 65535);
+  while (end >= low && (u32(end) !== endSig || end + 22 + u16(end + 20) !== a.length)) end--;
+  check(end >= low);
+  const count = u16(end + 10), start = u32(end + 16);
+  check(!u16(end + 4) && !u16(end + 6) && u16(end + 8) === count, 'split');
+  check(count !== 65535 && start !== 0xffffffff && u32(end + 12) !== 0xffffffff, 'zip64');
+  check(count > 0, 'empty');
+  check(count <= maxEntries, 'limit');
+  check(start + u32(end + 12) === end);
+  const entries = [];
+  let p = start, total = 0, textBytes = 0, segmentsSeen = 0;
+  for (let i = 0; i < count; i++) {
+    check(p + 46 <= end && u32(p) === cenSig);
+    const flags = u16(p + 8), method = u16(p + 10), crc = u32(p + 16);
+    const size = u32(p + 20), full = u32(p + 24), offset = u32(p + 42);
+    const n = u16(p + 28), x = u16(p + 30), c = u16(p + 32);
+    check(n && p + 46 + n + x + c <= end);
+    check(!u16(p + 34), 'split');
+    check(!(flags & 0x2041), 'encrypted');
+    check(!(flags & ~0x80e) && (method === 0 || method === 8), 'method');
+    check(![size, full, offset].includes(0xffffffff), 'zip64');
+    check(method !== 0 || full === size);
+    const raw = a.subarray(p + 46, p + 46 + n);
+    segmentsSeen += pathBudget(raw, total += n);
+    check(segmentsSeen <= 100000, 'limit');
+    check(!raw.includes(0));
+    const dir = raw.at(-1) === 47;
+    const attrs = u32(p + 38), type = (attrs >>> 16) & 0xf000;
+    check([0, 0x4000, 0x8000].includes(type) && !(attrs & 0x400), 'special');
+    check(!(type === 0x4000 || (attrs & 16)) || dir, 'special');
+    check(!dir || (!full && !crc));
+    const extra = unicodeExtra(a.subarray(p + 46 + n, p + 46 + n + x), raw);
+    check(offset + 30 <= start && u32(offset) === locSig);
+    check(u16(offset + 6) === flags && u16(offset + 8) === method && u16(offset + 26) === n);
+    const dataAt = offset + 30 + n + u16(offset + 28);
+    check(dataAt + size <= start && equal(a.subarray(offset + 30, offset + 30 + n), raw));
+    const local = unicodeExtra(a.subarray(offset + 30 + n, dataAt), raw);
+    check(!extra || !local || extra === local);
+    let name = extra || local;
+    if ((flags & 0x800) || (!name && raw.every(v => v < 128))) {
+      const declared = decode(raw, 'utf-8');
+      if (declared !== null) {
+        check(!name || name === declared);
+        name = declared;
+      }
+    }
+    if (name !== null) {
+      check(name.endsWith('/') === dir);
+      const decoded = utf.encode(name);
+      const depth = pathBudget(decoded, textBytes += decoded.length);
+      if (extra || local) segmentsSeen += depth;
+      check(segmentsSeen <= 100000, 'limit');
+    }
+    const descriptor = !!(flags & 8);
+    for (const [k, expected] of [[14, crc], [18, size], [22, full]]) {
+      check(u32(offset + k) === expected || (descriptor && !u32(offset + k)));
+    }
+    entries.push({raw, name, dir, method, crc, full, offset, descriptor, stamp: u32(p + 12),
+      data: a.subarray(dataAt, dataAt + size), dataEnd: dataAt + size});
+    p += 46 + n + x + c;
+  }
+  check(p === end);
+  const sorted = [...entries].sort((b, c) => b.offset - c.offset);
+  check(sorted[0].offset === 0);
+  sorted.forEach((e, i) => {
+    const next = sorted[i + 1]?.offset ?? start;
+    const gap = next - e.dataEnd;
+    if (!e.descriptor) return check(gap === 0);
+    check(gap === 12 || (gap === 16 && u32(e.dataEnd) === 0x08074b50));
+    check(u32(next - 12) === e.crc && u32(next - 8) === e.data.length && u32(next - 4) === e.full);
+  });
+  return entries;
+}
+
+function header(entry, raw, offset, central, flags) {
+  const h = new Uint8Array(central ? 46 : 30);
+  const d = view(h);
+  const short = (i, n) => d.setUint16(i, n, true), long = (i, n) => d.setUint32(i, n, true);
+  const t = central ? 6 : 4;
+  long(0, central ? cenSig : locSig);
+  short(t, 20);
+  short(t + 2, flags);
+  short(t + 4, entry.method);
+  long(t + 6, entry.stamp);
+  long(t + 10, entry.crc);
+  long(t + 14, entry.data.length);
+  long(t + 18, entry.full);
+  short(t + 22, raw.length);
+  if (central) {
+    short(4, 20);
+    long(38, entry.dir ? 16 : 0);
+    long(42, offset);
+  }
+  return h;
+}
+
+function pack(entries) {
+  let offset = 0, size = 0, total = 0, segmentsSeen = 0;
+  const parts = [], directory = [];
+  for (const e of entries) {
+    const raw = e.raw;
+    segmentsSeen += pathBudget(raw, total += raw.length);
+    check(segmentsSeen <= 100000, 'limit');
+    parts.push(header(e, raw, offset, false, e.flags), raw, e.data);
+    directory.push(header(e, raw, offset, true, e.flags), raw);
+    offset += 30 + raw.length + e.data.length;
+    size += 46 + raw.length;
+  }
+  check(offset + size + 22 <= MAX_BYTES, 'limit');
+  const end = new Uint8Array(22);
+  const d = view(end);
+  d.setUint32(0, endSig, true);
+  d.setUint16(8, entries.length, true);
+  d.setUint16(10, entries.length, true);
+  d.setUint32(12, size, true);
+  d.setUint32(16, offset, true);
+  return new Blob([...parts, ...directory, end], {type: 'application/zip'});
+}
+
+function writeZip(entries, names) {
+  check(entries.length > 0 && entries.length === names.length && entries.length <= maxEntries);
+  const items = entries.map((e, i) => {
+    const name = names[i];
+    check(typeof name === 'string' && e.dir === name.endsWith('/'), 'unsafe');
+    pathBudget(utf.encode(name), 0);
+    return {name, dir: e.dir};
+  });
+  check(!inspect(items).some(row => row.length), 'unsafe');
+  return pack(entries.map((e, i) => ({...e, raw: utf.encode(names[i]), flags: 0x800})));
+}
+
+// Deliberately unflagged Chinese and Japanese names, plus two Windows issues.
+function demoZip() {
+  const sample = [
+    ['d7cac1cf2fb5d8d6cab1a8b8e62e747874', '地质报告 / Field notes'],
+    ['97b78d738b4c2e747874', '旅行記 / Travel journal'],
+    [null, '第一组', 'Photos/2026:12.txt'],
+    [null, '第二组', 'photos/aux.txt'],
+    [null, '保留这份说明。', '说明.txt']
+  ];
+  return pack(sample.map(([hex, text, name]) => {
+    const data = utf.encode(text + '\n');
+    const raw = hex ? Uint8Array.from(hex.match(/../g), h => parseInt(h, 16)) : utf.encode(name);
+    return {raw, flags: hex ? 0 : 0x800, dir: false, method: 0, stamp: 0x58310000,
+      crc: crc32(data), full: data.length, data};
+  }));
+}
+
+// ui/app.mjs
+
+
+
+const labels = {
+  offline: ['离线运行', 'Works offline'], category: ['文件名工具', 'FILENAME TOOL'],
+  title: ['修复 ZIP 里的乱码文件名', 'Fix garbled ZIP filenames'],
+  intro: ['对照不同语言的读法，逐项选出正确的文件名。导出前检查重名和 Windows 禁用字符，原包保持不变。',
+    'Compare different readings of each name. Check for collisions and Windows naming problems before saving a new ZIP.'],
+  open: ['选择 ZIP 文件', 'Choose ZIP'], demo: ['试用示例', 'Try a sample'],
+  drop: ['也可拖入一个 ZIP 文件 · 最大 128 MiB', 'Or drop a ZIP here · Up to 128 MiB'],
+  ex: ['修复前后', 'Before and after'], exHint: ['示例来自内置压缩包', 'Examples from the sample ZIP'],
+  mixed: ['日文乱码', 'Japanese'], chars: ['禁用字符', 'Invalid character'], device: ['保留名称', 'Reserved name'],
+  review: ['文件名预览', 'REVIEW FILENAMES'], close: ['返回首页', 'Start over'],
+  batch: ['批量处理待确认项', 'Set all undecided names'], pick: ['请选择读法', 'Choose a reading'],
+  fix: ['修正冲突与禁用名称', 'Fix naming issues'], undo: ['撤销上一步', 'Undo last change'],
+  before: ['原名称或旧式读法', 'Original or legacy reading'], select: ['文件名读法', 'Decode as'],
+  after: ['新路径 · 可手动编辑', 'New path · editable'], filter: ['只看待处理项', 'Only unresolved'],
+  prev: ['上一页', 'Previous'], next: ['下一页', 'Next'], report: ['导出改名清单', 'Save name map'],
+  save: ['保存新 ZIP', 'Save new ZIP'], help: ['使用说明与支持范围', 'How to use and supported files'],
+  caveat: ['保存前请核对文件名。新包不保留备注、权限和扩展字段。修改名称可能影响文件间的引用。',
+    'Review names before saving. Comments, permissions and extra fields are dropped. Renames may break links.'],
+  how: ['先看候选文字，选择能正确显示原文的读法。混合语言可逐条选择，同一语言可批量处理。批量操作只改变尚未确认且能按该编码读取的条目。也可手写完整相对路径，用 / 分隔目录。修改目录行不会自动改动子项，请核对每条路径。',
+    'Pick the readable version per entry, or apply one encoding to undecided entries that decode successfully. You can type full relative paths using /. Editing a directory row does not change its children. Review each path.'],
+  format: ['支持常规 ZIP，最多 10,000 项，采用存储或 Deflate 压缩。加密包、分卷、ZIP64、符号链接及部分特殊结构不支持。新包统一用 UTF-8 写入名称，复制原压缩数据和 DOS 时间。请保留原件。',
+    'Regular ZIP files with up to 10,000 stored or Deflate entries. Encryption, multi-volume, ZIP64, symlinks and special layouts are unsupported. The new ZIP uses UTF-8 names and copies compressed data and DOS timestamps. Keep the original.'],
+  scope: ['仅处理文件名，无法恢复已丢失的文字、文件内容或受损数据。程序不解压，也不验证文件内容。对来源不明的包请谨慎，先核对标称展开大小。清单包含原名称信息，请妥善保存。',
+    'Only filenames change. Lost characters and damaged data cannot be recovered. Contents are neither inflated nor verified. Review the declared size and use trusted archives. The exported map contains original name data.'],
+  privacy: ['本机处理 · 不上传文件', 'Local processing · No uploads'],
+  sample: ['示例已选好中文和日文读法。试试“修正冲突与禁用名称”，再保存新包。', 'The sample has Chinese and Japanese readings preselected. Try “Fix naming issues”, then save.'],
+  instruction: ['从下拉选项中找出可读的文件名，也可以直接输入。请核对同一目录下的路径是否一致。', 'Pick readable names from the menus or type them directly. Check that folder names match.'],
+  total: [' 项 · 标称展开大小 ', ' entries · Declared size '], remaining: [' 项待处理', ' unresolved'],
+  ready: ['名称检查通过，请核对后保存', 'Name checks passed. Review before saving.'],
+  original: ['原名称', 'Original'], manual: ['已编辑', 'Edited'], adjusted: ['已调整', 'Adjusted'],
+  folder: ['文件夹', 'Folder'], current: ['已发起下载，请在浏览器中查看。', 'Download requested. Check your browser.'],
+  wait: ['正在读取文件…', 'Reading file…'], empty: ['包内没有条目。', 'This ZIP is empty.'],
+  limit: ['超过单包、目录深度或名称长度限制，请分成更小的包。', 'Size, path depth or metadata limit exceeded. Try a smaller archive.'],
+  damaged: ['无法读取这个 ZIP，可能存在损坏、记录不一致或特殊结构。原包未改动。', 'Cannot read ZIP. It may be damaged, inconsistent or use an unsupported layout. No changes made.'],
+  split: ['暂不支持分卷 ZIP。', 'Multi-volume ZIP is unsupported.'], zip64: ['暂不支持 ZIP64。', 'ZIP64 is unsupported.'],
+  method: ['只支持存储和 Deflate 压缩。', 'Only stored and Deflate entries are supported.'],
+  encrypted: ['暂不支持加密压缩包。', 'Encrypted ZIP files are unsupported.'],
+  special: ['不支持链接、设备或特殊目录条目。', 'Links, devices and special entries are unsupported.'],
+  unsafe: ['请先手动改正不完整、绝对或包含上下级跳转的路径。', 'Manually fix incomplete, absolute or traversal paths first.'],
+  failure: ['处理失败，请检查文件并重试。', 'Processing failed. Check the file and try again.'],
+  onlyOne: ['一次只能打开一个 ZIP。', 'Choose one ZIP at a time.'],
+  replace: ['当前改名预览将被清空，继续吗？', 'Discard the current preview?'],
+  fresh: ['请输入正确路径', 'Enter the correct path'], wrong: ['目录必须以 / 结尾，文件不能以 / 结尾', 'Only folders must end with /'],
+  legacy: ['原包未提供有效读法', 'No valid encoding specified'],
+  'utf-8': ['UTF-8', 'UTF-8'], gb18030: ['简中 GBK / GB18030', 'Chinese GBK / GB18030'],
+  shift_jis: ['日文 Shift_JIS', 'Japanese Shift_JIS'], big5: ['繁中 Big5', 'Chinese Big5'],
+  'euc-kr': ['韩文 EUC-KR', 'Korean EUC-KR'], 'windows-1252': ['西欧 Windows-1252', 'Western Windows-1252'],
+  cp437: ['旧式 CP437', 'Legacy CP437']
+};
+const $ = id => document.getElementById(id);
+let lang = 0, fileName = '', entries = [], models = [], previous = null, page = 0, issues = [], busy = false;
+let demo = false, editIndex = -1, errorCode = '';
+const pageSize = 40;
+const t = key => labels[key][lang];
+const make = (tag, text) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; return el; };
+const visible = name => name.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/gu,
+  c => '[U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + ']');
+const original = e => visible(e.name ?? decode(e.raw, 'cp437'));
+const inMB = n => n < 1048576 ? n.toLocaleString() + ' B' : (n / 1048576).toFixed(1) + ' MiB';
+
+function alertFor(code = '') {
+  errorCode = code;
+  $('alert').hidden = !code;
+  $('alert').textContent = code ? t(labels[code] ? code : 'failure') : '';
+}
+function translate() {
+  document.documentElement.lang = lang ? 'en' : 'zh-CN';
+  document.title = 'NameFerry · ' + t('title');
+  $('lang').lang = lang ? 'zh-CN' : 'en';
+  $('lang').textContent = lang ? '中文' : 'English';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $('batch').replaceChildren(new Option(t('pick'), ''), ...encodings.map(enc => new Option(t(enc), enc)));
+  alertFor(errorCode);
+  $('result').textContent = '';
+  if (entries.length) render();
+}
+function checkpoint() {
+  previous = models.map(m => ({...m}));
+  editIndex = -1;
+  $('result').textContent = '';
+  alertFor();
+}
+function analyze() {
+  const items = models.map((m, i) => ({name: m.name, dir: entries[i].dir}));
+  // No fake placeholder names may participate in a collision.
+  const known = items.filter(x => x.name);
+  const answers = inspect(known);
+  let j = 0;
+  issues = items.map(({name, dir}) => {
+    if (!name) return [reasons.pending[lang]];
+    const why = answers[j++].map(x => reasons[x.code][lang]);
+    if (dir !== name.endsWith('/')) why.push(t('wrong'));
+    return why;
+  });
+  const bad = issues.filter(list => list.length).length;
+  const pending = items.some(x => !x.name);
+  $('status').textContent = bad ? bad + t('remaining') : t('ready');
+  $('editor').classList.toggle('problem', !!bad);
+  $('save').disabled = !!bad;
+  $('fix').disabled = pending || !bad || items.some(x => x.dir !== x.name.endsWith('/'));
+  $('batch').disabled = !pending;
+  $('undo').disabled = !previous;
+  $('filter').disabled = !bad && !$('filter').checked;
+  return items;
+}
+function mark(row, index) {
+  const problems = issues[index];
+  row.toggleAttribute('data-bad', !!problems.length);
+  row.querySelector('.reason').textContent = problems.join(' · ');
+  row.querySelector('input').setAttribute('aria-invalid', String(!!problems.length));
+}
+function picker(e, i) {
+  const select = make('select');
+  select.setAttribute('aria-label', t('select') + ' ' + (i + 1));
+  if (e.name !== null) select.add(new Option(t('original') + ' · ' + visible(e.name), 'original'));
+  else select.add(new Option(t('pick'), ''));
+  for (const enc of encodings) {
+    const decoded = decode(e.raw, enc);
+    if (decoded !== null && (e.name === null || decoded !== e.name))
+      select.add(new Option(t(enc) + ' · ' + visible(decoded), enc));
+  }
+  const selected = models[i].choice;
+  if (['manual', 'adjusted'].includes(selected)) {
+    const opt = new Option(t(selected), selected);
+    opt.disabled = true;
+    select.add(opt);
+  }
+  select.value = selected;
+  select.onchange = () => {
+    checkpoint();
+    const choice = select.value;
+    models[i] = {choice, name: choice === 'original' ? e.name : choice ? decode(e.raw, choice) : ''};
+    render(i);
+  };
+  return select;
+}
+function rowFor(i) {
+  const e = entries[i], model = models[i], row = make('div');
+  row.className = 'row';
+  row.dataset.index = i;
+  const before = make('div', original(e));
+  before.className = 'origin';
+  const tags = [e.dir ? t('folder') : inMB(e.full)];
+  if (e.name === null) tags.push(t('legacy'));
+  before.append(make('small', tags.join(' · ')));
+  const select = picker(e, i), edit = make('div'), input = make('input');
+  input.value = model.name;
+  input.placeholder = t('fresh');
+  input.maxLength = 2048;
+  input.spellcheck = false;
+  input.autocomplete = 'off';
+  input.setAttribute('aria-label', t('after') + ' ' + (i + 1));
+  const note = make('span');
+  note.className = 'reason';
+  note.id = 'reason-' + i;
+  input.setAttribute('aria-describedby', note.id);
+  input.oninput = () => {
+    if (editIndex !== i) { checkpoint(); editIndex = i; }
+    models[i] = {choice: 'manual', name: input.value};
+    if (![...select.options].some(o => o.value === 'manual')) {
+      const option = new Option(t('manual'), 'manual');
+      option.disabled = true;
+      select.add(option);
+    }
+    select.value = 'manual';
+    analyze();
+    for (const visibleRow of $('rows').children) mark(visibleRow, +visibleRow.dataset.index);
+  };
+  input.onblur = () => { editIndex = -1; };
+  edit.append(input, note);
+  row.append(before, select, edit);
+  mark(row, i);
+  return row;
+}
+function render(focus = -1) {
+  editIndex = -1;
+  $('filename').textContent = visible(fileName);
+  $('tutorial').textContent = t(demo && !previous ? 'sample' : 'instruction');
+  $('stats').textContent = entries.length + t('total') + inMB(entries.reduce((n, e) => n + e.full, 0));
+  analyze();
+  if (!issues.some(r => r.length)) { $('filter').checked = false; $('filter').disabled = true; }
+  const ids = entries.map((_, i) => i).filter(i => !$('filter').checked || issues[i].length);
+  const pages = Math.ceil(ids.length / pageSize);
+  page = Math.min(page, pages - 1);
+  $('rows').replaceChildren(...ids.slice(page * pageSize, (page + 1) * pageSize).map(rowFor));
+  $('pages').hidden = pages <= 1;
+  $('prev').disabled = page === 0;
+  $('next').disabled = page >= pages - 1;
+  $('page').textContent = (page + 1) + ' / ' + pages;
+  if (focus >= 0) ($('rows').querySelector('[data-index="' + focus + '"] select') ?? $('rows').querySelector('select'))?.focus();
+}
+async function loadFile(file, isDemo) {
+  if (busy || !file) return;
+  if (entries.length && !confirm(t('replace'))) return;
+  busy = true;
+  $('open').disabled = $('demo').disabled = true;
+  alertFor('wait');
+  try {
+    if (file.size > MAX_BYTES) throw new Error('limit');
+    const parsed = readZip(new Uint8Array(await file.arrayBuffer()));
+    entries = parsed;
+    demo = isDemo;
+    fileName = demo ? 'NameFerry-demo.zip' : file.name;
+    models = entries.map((e, i) => {
+      if (e.name !== null) return {choice: 'original', name: e.name};
+      const choice = demo ? (i === 0 ? 'gb18030' : 'shift_jis') : '';
+      return {choice, name: choice ? decode(e.raw, choice) : ''};
+    });
+    previous = null;
+    page = 0;
+    $('filter').checked = false;
+    $('intro').hidden = true;
+    $('editor').hidden = false;
+    $('result').textContent = '';
+    alertFor();
+    render();
+    $('filename').focus();
+  } catch (error) { alertFor(error.message); }
+  finally { busy = false; $('open').disabled = $('demo').disabled = false; }
+}
+function download(blob, suffix) {
+  const link = make('a');
+  link.download = fileName.replace(/\.zip$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f\u202a-\u202e\u2066-\u2069]/gu, '_') + suffix;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  $('result').textContent = t('current');
+}
+$('lang').onclick = () => { lang = 1 - lang; translate(); };
+$('open').onclick = () => $('file').click();
+$('file').onchange = () => { loadFile($('file').files[0], false); $('file').value = ''; };
+$('demo').onclick = () => loadFile(demoZip(), true);
+$('close').onclick = () => {
+  if (previous && !confirm(t('replace'))) return;
+  entries = []; models = []; previous = null;
+  $('editor').hidden = true;
+  $('intro').hidden = false;
+  alertFor();
+  $('open').focus();
+};
+$('batch').onchange = () => {
+  const choice = $('batch').value;
+  if (!choice) return;
+  checkpoint();
+  models.forEach((m, i) => {
+    if (m.name) return;
+    const name = decode(entries[i].raw, choice);
+    if (name !== null) models[i] = {choice, name};
+  });
+  $('batch').value = '';
+  render();
+};
+$('undo').onclick = () => {
+  models = previous;
+  previous = null;
+  $('result').textContent = '';
+  alertFor();
+  render();
+};
+$('fix').onclick = () => {
+  try {
+    const names = suggest(analyze());
+    checkpoint();
+    names.forEach((name, i) => { if (models[i].name !== name) models[i] = {choice: 'adjusted', name}; });
+    render();
+  } catch (err) { alertFor(err.message); $('alert').scrollIntoView(); }
+};
+$('prev').onclick = () => { page--; render(); $('rows').querySelector('select')?.focus(); };
+$('next').onclick = () => { page++; render(); $('rows').querySelector('select')?.focus(); };
+$('filter').onchange = () => { page = 0; render(); };
+$('save').onclick = () => {
+  try { download(writeZip(entries, models.map(m => m.name)), '-utf8.zip'); }
+  catch (err) { alertFor(err.message); $('alert').scrollIntoView(); }
+};
+$('report').onclick = () => {
+  const map = entries.map((e, i) => ({index: i, originalHex: Array.from(e.raw, b => b.toString(16).padStart(2, '0')).join(''),
+    declared: e.name, directory: e.dir, ...models[i], issues: issues[i]}));
+  download(new Blob([JSON.stringify(map, null, 2)], {type: 'application/json'}), '-names.json');
+};
+window.ondragover = event => { event.preventDefault(); $('drop').classList.add('drag'); };
+window.ondragleave = event => { if (!event.relatedTarget) $('drop').classList.remove('drag'); };
+window.ondrop = event => {
+  event.preventDefault();
+  $('drop').classList.remove('drag');
+  if (event.dataTransfer.files.length !== 1) return alertFor('onlyOne');
+  loadFile(event.dataTransfer.files[0], false);
+};
+translate();
+</script>
+</body>
+</html>
