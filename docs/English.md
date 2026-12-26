@@ -4,7 +4,7 @@ Two complementary tools for filenames that survive a trip between systems. Local
 
 ## Repair filenames in a mixed-encoding ZIP
 
-Download the raw [LXZipReed.html](../LXZipReed.html), open it locally with a recent Chrome or Edge browser and switch to **English**. Choose **Try a sample** for a guided example, or open the [practice ZIP](../examples/mixed-names.zip) directly in the app. The latter intentionally contains incompatible paths.
+Download the raw [LXZipReed.html](../LXZipReed.html), open it locally with a recent Chrome or Edge browser with English selected by default. Choose **Try a sample** for a guided example, or open the [practice ZIP](../examples/mixed-names.zip) directly in the app. The latter intentionally contains incompatible paths.
 
 1. Pick a reading for each undecided name. For the practice file, use Chinese GB18030 for the first row and Japanese Shift_JIS for the second. You can select exceptions first, then batch-apply an encoding to remaining undecided rows.
 2. Edit relative paths in place. Use **Fix naming issues** to escape reserved names and disambiguate collisions. Verify every path, including folder spellings. Manual folder edits do not move children automatically.

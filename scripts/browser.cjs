@@ -27,6 +27,8 @@ const fs = require('node:fs/promises');
       await page.screenshot({path:join(out,name+'.png'), fullPage:true});
     };
     await page.goto(app);
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    await page.click('#zh');
     const ids = await page.locator('[id]').evaluateAll(nodes => nodes.map(n => n.id));
     assert.equal(new Set(ids).size, ids.length, 'element IDs must be unique');
     for (const [w,h] of [[375,812],[768,1024],[1024,768],[1440,900]]) {
@@ -44,7 +46,7 @@ const fs = require('node:fs/promises');
     assert.ok(await page.isEnabled('#save'));
     await page.click('#undo');
     assert.ok(await page.isDisabled('#save'));
-    await page.click('#lang');
+    await page.click('#en');
     assert.match(await page.innerText('#status'), /unresolved/);
     for (const [w,h] of [[375,812],[812,375],[768,1024],[1024,768],[1440,900]]) {
       await resize(w,h,w===375 || w===1024);
@@ -54,6 +56,7 @@ const fs = require('node:fs/promises');
     await page.addStyleTag({content:'html{font-size:200%}'});
     await capture('large-text');
     await page.goto(app+'?reload');
+    await page.click('#zh');
     await page.setInputFiles('#file',{name:'bad.zip',mimeType:'application/zip',buffer:Buffer.from('invalid')});
     await page.waitForSelector('#alert:not([hidden])');
     assert.match(await page.innerText('#alert'),/无法读取/);

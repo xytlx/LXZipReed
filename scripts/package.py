@@ -23,8 +23,8 @@ folder = Path(sys.argv[1]).resolve()
 folder.mkdir(parents=True, exist_ok=False)
 base = "LXZipReed-" + version
 standalone = folder / "LXZipReed.html"
-source = folder / (base + "-source.zip")
-action = folder / (base + "-action.zip")
+source = folder / ("LXZipReed-Source.zip")
+action = folder / ("LXZipReed-Action.zip")
 standalone.write_bytes(git("show", "HEAD:LXZipReed.html"))
 git("archive", "--format=zip", "--prefix=" + base + "/", "--output=" + str(source), "HEAD")
 with zipfile.ZipFile(action, "x", zipfile.ZIP_DEFLATED) as bundle:

@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="color-scheme" content="light dark">
-<title>LXZipReed · ZIP 文件名修复</title>
+<title>LXZipReed · ZIP filename repair</title>
 <style>/*STYLE*/</style>
 </head>
-<body>
+<body data-workspace="archive">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
   <symbol id="pick" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h7a1 1 0 0 1 1 1v2M3 19l3-8h16l-3 9H4Z"/></symbol>
@@ -17,16 +17,18 @@
   <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"/></symbol>
 </svg>
 <header><div class="wrap bar">
-  <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#076658"/><path fill="#faf8e8" d="M6 20h28l-5 7H12ZM10 17l3-7h12l4 7Z"/><path stroke="#076658" stroke-width="3" d="M15 14h3m3 0h3"/><path stroke="#fbd58b" stroke-width="2.4" fill="none" d="M7 31q3-3 7-1t6 0 6 0 7-1"/></svg>LXZipReed</div>
-  <div class="cluster"><span class="private"><svg class="ico" aria-hidden="true"><use href="#lock"/></svg><span data-t="offline"></span></span><button id="lang" class="plain" lang="en">English</button></div>
+  <div class="brand"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hull" x2=".3" y2="1"><stop stop-color="#216388"/><stop offset="1" stop-color="#0b2c49"/></linearGradient></defs>
+<rect x="1" y="1" width="46" height="46" rx="13" fill="url(#hull)"/><path d="M11 12a3 3 0 0 1 3-3h7l4 5h9q4 0 4 4v16q0 3-3 3H14q-3 0-3-3Z" fill="#ffc578"/>
+<path d="M9 19h30l-3 16q-.3 2-3 2H14q-2 0-2-2Z" fill="#7beddb"/><path fill="#164a68" d="M21 19h4v3h-4zm4 3h4v3h-4zm-4 3h4v3h-4zm0 4h8v5h-8z"/></svg>LXZipReed</div>
+  <div class="cluster"><span class="private"><svg class="ico" aria-hidden="true"><use href="#lock"/></svg><span data-t="offline"></span></span><div class="lx-languages" role="group" aria-label="Language" ><button type="button" id="en" lang="en" aria-pressed="true">English</button><button type="button" id="zh" lang="zh-CN" aria-pressed="false">简体中文</button></div></div>
 </div></header>
 <main class="wrap" id="drop">
   <input id="file" type="file" accept=".zip,application/zip" hidden>
   <div id="alert" role="alert" hidden></div>
   <section id="intro">
-    <div class="hero">
-      <div class="copy">
-        <div class="eyebrow">ZIP &nbsp; / &nbsp; <span data-t="category"></span></div>
+    <div class="vault">
+      <div class="mast">
+        <div class="eyebrow"><span class="beacon"></span><span data-t="category"></span></div>
         <h1 data-t="title"></h1>
         <p data-t="intro"></p>
         <div class="cluster">
@@ -34,27 +36,52 @@
           <button class="soft" id="demo"><span data-t="demo"></span><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
         <div class="hint" data-t="drop"></div>
-      </div>
-      <svg class="art" viewBox="0 0 370 250" aria-hidden="true">
-        <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#4a9886" opacity=".35"/></pattern></defs>
-        <rect x="12" y="16" width="346" height="219" fill="url(#dots)"/>
-        <ellipse cx="191" cy="219" rx="133" ry="12" fill="#146d5c" opacity=".13"/>
-        <g stroke="#12564e" stroke-width="3.2" stroke-linejoin="round">
-          <path fill="#399b83" d="M59 70Q56 57 69 57h73l24 24h117q11 0 12 10l7 119q0 9-10 9H90q-13 0-14-13Z"/>
-          <g transform="rotate(-12 141 101)"><path fill="#fffef4" d="M99 36h69l25 24v98H99Z"/><path fill="#e4ead7" d="M168 36v24h25Z"/><text x="144" y="108" text-anchor="middle" font-size="44" font-weight="700" fill="#14675b" stroke="none">字</text></g>
-          <g transform="rotate(10 228 90)"><path fill="#ffda8e" d="M185 25h75l23 22v105h-98Z"/><path fill="#fff0c9" d="M260 25v22h23Z"/><text x="233" y="101" text-anchor="middle" font-size="44" font-weight="700" fill="#784019" stroke="none">あ</text></g>
-          <path fill="#64d7b5" d="M81 208l20-87q2-11 14-11h193q14 0 11 12l-19 85q-2 12-14 12H86q-7 0-10-10Z"/>
-          <path fill="#136757" d="M237 110h23l-24 109h-23Z"/>
-          <path d="M236 119h10m-1 11h11m-25 11h10m-1 11h11m-25 11h11m-2 11h11m-25 11h10m-1 11h11m-25 11h10" stroke="#fff9dc" stroke-width="5"/>
-          <path fill="#ffce6c" d="M232 143h18l-2 36h-29Z"/><path d="M232 169h7"/>
-          <path d="M107 194h63" stroke-width="2"/>
-        </g>
-        <text x="113" y="184" font-family="monospace" font-size="27" font-style="italic" font-weight="bold" fill="#12564e">.zip</text>
-        <path stroke="#d38025" stroke-width="4" fill="none" stroke-linecap="round" d="M47 113v24m-12-12h24M311 42v17m-9-8h18"/>
-      </svg>
+      </div><svg class="archive" viewBox="0 0 490 294" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none">
+ <defs>
+ <linearGradient id="pad" x2="0" y2="1"><stop stop-color="#21688d"/><stop offset="1" stop-color="#0f2b49"/></linearGradient>
+ <linearGradient id="lid" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#9cfff3"/><stop offset=".58" stop-color="#58d9cc"/><stop offset="1" stop-color="#259894"/></linearGradient>
+ <linearGradient id="sheet" x1="1" x2="0" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d1e3e7"/></linearGradient>
+ <linearGradient id="amber" x2=".4" y2="1"><stop stop-color="#ffe5a1"/><stop offset="1" stop-color="#e88734"/></linearGradient>
+ <radialGradient id="shadow"><stop stop-color="#38c5d1" stop-opacity=".35"/><stop offset="1" stop-color="#144966" stop-opacity="0"/></radialGradient>
+ <g id="cross"><path d="M-4 0h8M0-4v8" stroke="#8fc9d3"/></g>
+ </defs>
+ <ellipse cx="246" cy="201" rx="228" ry="92" fill="url(#shadow)"/>
+ <g stroke="#86cbda" stroke-width="1" opacity=".38" stroke-dasharray="4 6">
+ <path d="m22 219 228-108 218 93M76 259l228-108 136 63M38 138l270 124 124-60M110 92l296 138M249 286 46 191M35 240l351-164"/>
+ </g>
+ <use href="#cross" x="64" y="96"/><use href="#cross" x="399" y="71"/><use href="#cross" x="424" y="190"/><use href="#cross" x="98" y="243"/>
+ <path d="m82 194 146-69q15-7 29-1l154 64q18 8 1 17l-141 67q-14 7-30 1L82 211q-18-8 0-17Z" fill="#0a243e" stroke="#3c89a6"/>
+ <path d="m82 185 146-69q15-7 29-1l154 64q18 8 1 17l-141 67q-14 7-30 1L82 202q-18-8 0-17Z" fill="url(#pad)" stroke="#65cdcf" stroke-width="1.3"/>
+ <path d="m116 196 130 51q10 4 21-1l111-53" stroke="#5596ac"/>
+ <path d="m146 178 112 48 107-50-119-42Z" fill="#071e32" opacity=".55"/>
+ <g class="parcel">
+ <path d="m141 60 55-25q5-2 10 1l26 13 56-25 12 155-141 43Z" fill="#0b847e"/>
+ <path d="m141 60 55-25q5-2 10 1l26 13 56-25 3 6-58 26-26-13q-5-3-10 0l-55 24Z" fill="#9debd8"/>
+ <path d="m144 65 13 137 143-56-8-117-61 27-25-14q-4-2-8 0Z" fill="url(#lid)" stroke="#7be0d4"/>
+ <path d="m159 86 110-52 23 9 16 94-123 63Z" fill="url(#sheet)" stroke="#94b4c2"/>
+ <path d="m269 34 3 19 20-10Z" fill="#adcbd8"/>
+ <path d="m183 90 54-25m-52 35 72-33m-71 45 61-28" stroke="#8eaec1" stroke-linecap="round" stroke-width="4"/>
+ <path d="m202 131 140-64 8 106-116 52Z" fill="#185c7f"/>
+ <path d="m193 110 115-54 30 11 9 94-131 66Z" fill="url(#amber)" stroke="#ffda91"/>
+ <path d="m308 56 3 25 27-14Z" fill="#ffd78e"/>
+ <path d="m217 115 31-14m-29 24 68-31m-66 41 46-21" stroke="#cb7f3d" stroke-width="4" stroke-linecap="round"/>
+ <path d="m144 72 30 8 26 41 34 11 1 91-78-22Z" fill="#197c80" stroke="#61ceba"/>
+ <path d="m168 105 44 44 16 75-71-23Z" fill="#0c595f"/>
+ <path d="m209 137 146-68q10-4 12 7l-7 84q-1 8-8 11l-134 64q-9 4-12-3l-6-86q0-6 9-9Z" fill="#157977"/>
+ <path d="m210 133 146-67q9-4 9 6l-9 83q-1 8-8 11l-132 63q-10 4-10-4l-6-82q0-6 10-10Z" fill="url(#lid)" stroke="#a0f8df" stroke-width="1.5"/>
+ <path d="m308 89 22-10-7 99-22 11Z" fill="#144761"/>
+ <path d="m308 93 11-5m0 10 10-5m-22 20 11-5m0 10 10-5m-23 20 11-5m1 10 10-5m-24 20 12-5m1 10 11-5m-25 19 12-5m0 11 10-5" stroke="#a6eee0" stroke-width="5"/>
+ <path d="m300 130 29-14-1 16-8 14-15 7-6-10Z" fill="#ffe6a7" stroke="#734f2b"/>
+ <path d="m310 143 10-5-2 24-11 5Z" fill="#f5ad54" stroke="#7d5327"/>
+ <path d="m212 151 4 63m4-74 54-25" stroke="#dcfff1" stroke-width="1.5" opacity=".68"/>
+ <g transform="translate(229 154) skewY(-24)" stroke="#105567" stroke-width="4" stroke-linejoin="round">
+ <path d="M0 3h18L0 25h18M23 3h11m-6 0v22m-5 0h11m7 2V3h10a6 6 0 0 1 0 12H41"/></g>
+ </g>
+ <g fill="#ffd48c"><circle cx="86" cy="188" r="3"/><circle cx="107" cy="178" r="2"/><circle cx="390" cy="111" r="2.5"/></g>
+</svg>
     </div>
     <div class="sectionHead"><h2 data-t="ex"></h2><span class="hint" data-t="exHint"></span></div>
-    <div class="sheet samples">
+    <div class="samples">
       <div><span class="badge" data-t="mixed"></span><samp>SAMPLE_NAME</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>旅行記.txt</strong></div>
       <div><span class="badge" data-t="chars"></span><samp>2026:12.txt</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>2026_12.txt</strong></div>
       <div><span class="badge" data-t="device"></span><samp>aux.txt</samp><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg><strong>_aux.txt</strong></div>
@@ -65,12 +92,16 @@
       <div><div class="eyebrow" data-t="review"></div><h1 id="filename" tabindex="-1"></h1><div id="stats" class="hint"></div></div>
       <button class="soft" id="close" data-t="close"></button>
     </div>
+    <div class="review-layout">
+    <aside class="tools">
+    <div class="readout"><div><span data-t="checked"></span><b id="quality"></b></div><progress id="progress" max="1" value="0" data-meter></progress></div>
     <p id="tutorial"></p>
     <div class="toolbar">
       <label><span data-t="batch"></span> <select id="batch"></select></label>
       <div class="cluster"><button class="soft" id="fix" data-t="fix"></button><button id="undo" class="plain" data-t="undo"></button></div>
     </div>
-    <div class="sectionHead">
+    </aside>
+    <div class="listing"><div class="sectionHead">
       <strong role="status" aria-live="polite" id="status"></strong>
       <label class="toggle"><input type="checkbox" id="filter"><span data-t="filter"></span></label>
     </div>
@@ -84,10 +115,11 @@
       <div class="cluster"><button class="soft" id="report" data-t="report"></button><button class="primary" id="save"><svg class="ico" aria-hidden="true"><use href="#icon-save"/></svg><span data-t="save"></span></button></div>
     </div>
     <p role="status" id="result"></p>
+    </div></div>
   </section>
   <details><summary data-t="help"></summary><div class="help"><p data-t="how"></p><p data-t="format"></p><p data-t="scope"></p></div></details>
 </main>
-<footer class="wrap"><span>LXZipReed &nbsp; 0.1.2 &nbsp; / &nbsp; MIT</span><span data-t="privacy"></span></footer>
+<footer class="wrap"><span>LXZipReed &nbsp; 0.2.0 &nbsp; / &nbsp; MIT</span><span data-t="privacy"></span></footer>
 <script>/*CODE*/</script>
 </body>
 </html>

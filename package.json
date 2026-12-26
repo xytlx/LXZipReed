@@ -1,12 +1,16 @@
 {
   "name": "lxzipreed",
-  "version": "0.1.2",
-  "description": "Offline ZIP filename repair and change-aware Git path checks",
+  "version": "0.2.0",
+  "description": "Repair mixed-encoding file names in ZIP archives and export a new copy.",
   "type": "module",
   "license": "MIT",
   "private": true,
-  "engines": { "node": ">=20" },
-  "bin": { "lxzipreed": "bin/lxzipreed.mjs" },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "lxzipreed": "bin/lxzipreed.mjs"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",

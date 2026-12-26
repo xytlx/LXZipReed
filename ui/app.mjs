@@ -2,10 +2,11 @@ import { inspect, reasons, suggest } from '../src/paths.mjs';
 import { MAX_BYTES, encodings, readZip, decode, demoZip, writeZip } from '../src/zip.mjs';
 
 const labels = {
-  offline: ['离线运行', 'Works offline'], category: ['文件名工具', 'FILENAME TOOL'],
-  title: ['修复 ZIP 里的乱码文件名', 'Fix garbled ZIP filenames'],
+  checked: ['名称检查通过', 'Names passing checks'],
+  offline: ['离线运行', 'Works offline'], category: ['文件名工具', 'Archive repair'],
+  title: ['修复 ZIP 文件名', 'Repair ZIP filenames'],
   intro: ['对照不同语言的读法，逐项选出正确的文件名。导出前检查重名和 Windows 禁用字符，原包保持不变。',
-    'Compare different readings of each name. Check for collisions and Windows naming problems before saving a new ZIP.'],
+    'Fix unreadable names, resolve conflicts and save a new archive. Your original ZIP stays intact.'],
   open: ['选择 ZIP 文件', 'Choose ZIP'], demo: ['试用示例', 'Try a sample'],
   drop: ['也可拖入一个 ZIP 文件 · 最大 128 MiB', 'Or drop a ZIP here · Up to 128 MiB'],
   ex: ['修复前后', 'Before and after'], exHint: ['示例来自内置压缩包', 'Examples from the sample ZIP'],
@@ -51,7 +52,20 @@ const labels = {
   cp437: ['旧式 CP437', 'Legacy CP437']
 };
 const $ = id => document.getElementById(id);
-let lang = 0, fileName = '', entries = [], models = [], previous = null, page = 0, issues = [], busy = false;
+const lxKey='LXZipReed.language';
+function firstLanguage() {
+  try { return localStorage.getItem(lxKey)==='zh-CN'?'zh-CN':'en' } catch { return 'en' }
+}
+function rememberLanguage(code) {
+  try { localStorage.setItem(lxKey,code) } catch { /* Storage is optional, including for local files. */ }
+}
+function updateSwitch(english) {
+  document.documentElement.lang=english?'en':'zh-CN';
+  document.getElementById('en').setAttribute('aria-pressed',String(english));
+  document.getElementById('zh').setAttribute('aria-pressed',String(!english));
+  document.querySelector('.lx-languages').setAttribute('aria-label',english?'Language':'语言');
+}
+let lang = firstLanguage()==='en'?1:0, fileName = '', entries = [], models = [], previous = null, page = 0, issues = [], busy = false;
 let demo = false, editIndex = -1, errorCode = '';
 const pageSize = 40;
 const t = key => labels[key][lang];
@@ -69,8 +83,8 @@ function alertFor(code = '') {
 function translate() {
   document.documentElement.lang = lang ? 'en' : 'zh-CN';
   document.title = 'LXZipReed · ' + t('title');
-  $('lang').lang = lang ? 'zh-CN' : 'en';
-  $('lang').textContent = lang ? '中文' : 'English';
+  updateSwitch(!!lang);
+  $('progress').setAttribute('aria-label',t('checked'));
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $('batch').replaceChildren(new Option(t('pick'), ''), ...encodings.map(enc => new Option(t(enc), enc)));
   alertFor(errorCode);
@@ -97,6 +111,9 @@ function analyze() {
   });
   const bad = issues.filter(list => list.length).length;
   const pending = items.some(x => !x.name);
+  $('quality').textContent = (items.length-bad)+' / '+items.length;
+  $('progress').max = items.length || 1;
+  $('progress').value = items.length-bad;
   $('status').textContent = bad ? bad + t('remaining') : t('ready');
   $('editor').classList.toggle('problem', !!bad);
   $('save').disabled = !!bad;
@@ -229,7 +246,11 @@ function download(blob, suffix) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   $('result').textContent = t('current');
 }
-$('lang').onclick = () => { lang = 1 - lang; translate(); };
+for(const id of ['en','zh']) $(id).onclick = () => {
+  lang = id==='en'?1:0;
+  rememberLanguage(lang?'en':'zh-CN');
+  translate();
+};
 $('open').onclick = () => $('file').click();
 $('file').onchange = () => { loadFile($('file').files[0], false); $('file').value = ''; };
 $('demo').onclick = () => loadFile(demoZip(), true);
