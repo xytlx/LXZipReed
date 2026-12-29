@@ -1,5 +1,8 @@
 # LXZipReed
 
+**0.2.1**  In the offline page, press **Alt + /** to find a button or field. Enter moves focus without activating it. Esc returns to your work. Keyboard focus is easier to see and the page respects reduced motion.
+
+
 Repair mixed-encoding file names in ZIP archives and export a new copy.
 
 [**Download LXZipReed.html**](https://github.com/xytlx/LXZipReed/releases/latest/download/LXZipReed.html) · [All downloads](https://github.com/xytlx/LXZipReed/releases/latest) · [Chinese guide](README.zh-CN.md)

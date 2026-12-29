@@ -1,6 +1,6 @@
 {
   "name": "lxzipreed",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Repair mixed-encoding file names in ZIP archives and export a new copy.",
   "type": "module",
   "license": "MIT",

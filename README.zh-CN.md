@@ -1,8 +1,11 @@
 # LXZipReed · ZIP 文件名乱码修复
 
+**0.2.1**  在离线网页按 **Alt + /**，输入按钮或输入框名称，按回车即可定位。不会自动执行操作。按 Esc 返回。 支持系统的减少动画设置。
+
+
 新版首次启动显示英文。选择「简体中文」即可切换，重新打开时会尝试沿用上次的选择。
 
-[English](README.md) · [下载 0.2.0](https://github.com/xytlx/LXZipReed/releases/tag/v0.2.0) · [验证记录](docs/verification.md)
+[English](README.md) · [下载 0.2.1](https://github.com/xytlx/LXZipReed/releases/tag/v0.2.1) · [验证记录](docs/verification.md)
 
 > [权利与来源](RIGHTS.md) · [下载最新版](https://github.com/xytlx/LXZipReed/releases/latest)　原项目名为 NameFerry，0.1.1 版名为 XytlxZipReed，自 0.1.2 起改用 LXZipReed。保留原有版权署名和历史版本以便追溯。远程 Action 若仍指向 xytlx/NameFerry 或 xytlx/XytlxZipReed，请改为 xytlx/LXZipReed 并核对版本。
 
